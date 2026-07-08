@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Draw Results Control - Krishan Lottery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f0f1a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card-header .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6C63FF, #A78BFA);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .card-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6C63FF, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-header .sub {
+            font-size: 13px;
+            color: rgba(255,255,255,0.3);
+            -webkit-text-fill-color: rgba(255,255,255,0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 6px;
+        }
+        .form-group label i {
+            margin-right: 8px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.04);
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #6C63FF;
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 30px rgba(108,99,255,0.08);
+        }
+        .form-group select option {
+            background: #1a1a3e;
+            color: #fff;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .special-numbers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        .special-numbers-grid input {
+            text-align: center;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6C63FF, #A78BFA);
+            color: #fff;
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 0 40px rgba(108,99,255,0.3);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #2ECC71, #82E0AA);
+            color: #fff;
+        }
+        .btn-success:hover {
+            box-shadow: 0 0 40px rgba(46,204,113,0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #FF6B6B, #FFA07A);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            box-shadow: 0 0 40px rgba(255,107,107,0.3);
+        }
+        .btn-outline {
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideUp 0.4s ease;
+            backdrop-filter: blur(12px);
+        }
+        .toast-success {
+            background: rgba(46,204,113,0.2);
+            border: 1px solid rgba(46,204,113,0.3);
+            color: #2ECC71;
+        }
+        .toast-error {
+            background: rgba(255,107,107,0.2);
+            border: 1px solid rgba(255,107,107,0.3);
+            color: #FF6B6B;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top: 2px solid #6C63FF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(108,99,255,0.15);
+            color: #6C63FF;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .card { padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .form-row-3 { grid-template-columns: 1fr; }
+            .special-numbers-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="card">
+            <div class="card-header">
+                <div class="icon"><i class="fas fa-dice"></i></div>
+                <div>
+                    <h1>Draw Results Control</h1>
+                    <div class="sub">Firestore Lottery Results Manager</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-calendar-day"></i> දිනය</label>
+                    <input type="date" id="drawDate">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-ticket-alt"></i> ලොතරැයි වර්ගය</label>
+                    <select id="lotteryType">
+                        <option value="">-- Select Lottery --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label><i class="fas fa-hashtag"></i> වාර අංකය</label>
+                    <input type="text" id="drawNumber" placeholder="e.g., 3042">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-letter"></i> අකුර (Letter)</label>
+                    <input type="text" id="winningLetter" placeholder="e.g., U" maxlength="1">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> වර්ගය (Type)</label>
+                    <input type="text" id="drawType" placeholder="e.g., DLB">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-list-ol"></i> ජයග්‍රාහී අංක (Winning Numbers)</label>
+                <div class="form-row" style="grid-template-columns: repeat(4, 1fr); gap: 12px;" id="winningNumbersContainer">
+                    <input type="text" id="wn1" placeholder="14">
+                    <input type="text" id="wn2" placeholder="21">
+                    <input type="text" id="wn3" placeholder="29">
+                    <input type="text" id="wn4" placeholder="41">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-star"></i> විශේෂ අංක (Special Numbers)</label>
+                <div class="special-numbers-grid">
+                    <input type="text" id="sp1" placeholder="SP 1">
+                    <input type="text" id="sp2" placeholder="SP 2">
+                    <input type="text" id="sp3" placeholder="SP 3">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-code"></i> Prize Structure (JSON)</label>
+                <textarea id="prizeStructure" placeholder='{"1st": "Rs. 1,000,000", "2nd": "Rs. 500,000"}'></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px;">
+                <button class="btn btn-primary" onclick="saveDrawResult()"><i class="fas fa-save"></i> Save Result</button>
+                <button class="btn btn-outline" onclick="resetForm()"><i class="fas fa-undo"></i> Reset</button>
+                <button class="btn btn-outline" onclick="loadTodayDraw()"><i class="fas fa-calendar-day"></i> Load Today</button>
+            </div>
+            <div id="statusMessage" style="margin-top: 16px; font-size: 14px; color: rgba(255,255,255,0.4);"></div>
+        </div>
+
+        <!-- Recent Draws -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 18px; font-weight: 600;"><i class="fas fa-history"></i> Recent Draws</h3>
+                <span id="recentCount" class="badge">0</span>
+            </div>
+            <div id="recentDrawsList" style="max-height: 300px; overflow-y: auto;">
+                <div style="color: rgba(255,255,255,0.2); text-align: center; padding: 20px;">No draws loaded yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIvLPukOF4T1p0DOkXjXQ-y-9mWME5QXw",
+            authDomain: "krishanlotterysystem.firebaseapp.com",
+            projectId: "krishanlotterysystem",
+            storageBucket: "krishanlotterysystem.firebasestorage.app",
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ===================== LOAD LOTTERY TYPES =====================
+        async function loadLotteryTypes() {
+            try {
+                const snapshot = await db.collection('lottery_results').get();
+                const select = document.getElementById('lotteryType');
+                select.innerHTML = '<option value="">-- Select Lottery --</option>';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const name = data.name || data.id || doc.id;
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Error loading lottery types:', e);
+                showToast('Error loading lottery types', 'error');
+            }
+        }
+
+        // ===================== SAVE DRAW RESULT =====================
+        window.saveDrawResult = async function() {
+            const lotteryId = document.getElementById('lotteryType').value;
+            const drawNumber = document.getElementById('drawNumber').value.trim();
+            const drawDate = document.getElementById('drawDate').value;
+            const winningLetter = document.getElementById('winningLetter').value.trim().toUpperCase();
+            const drawType = document.getElementById('drawType').value.trim();
+            const wn1 = document.getElementById('wn1').value.trim();
+            const wn2 = document.getElementById('wn2').value.trim();
+            const wn3 = document.getElementById('wn3').value.trim();
+            const wn4 = document.getElementById('wn4').value.trim();
+            const sp1 = document.getElementById('sp1').value.trim();
+            const sp2 = document.getElementById('sp2').value.trim();
+            const sp3 = document.getElementById('sp3').value.trim();
+            const prizeStructure = document.getElementById('prizeStructure').value.trim();
+
+            // Validation
+            if (!lotteryId) { showToast('Please select a lottery type', 'error'); return; }
+            if (!drawNumber) { showToast('Please enter draw number', 'error'); return; }
+            if (!drawDate) { showToast('Please select date', 'error'); return; }
+
+            // Collect winning numbers
+            const winningNumbers = [wn1, wn2, wn3, wn4].filter(n => n !== '');
+
+            // Special numbers
+            const specialNumbers = [sp1, sp2, sp3].filter(n => n !== '');
+
+            // Prize structure (parse JSON)
+            let prizeData = null;
+            if (prizeStructure) {
+                try {
+                    prizeData = JSON.parse(prizeStructure);
+                } catch (e) {
+                    showToast('Invalid JSON for Prize Structure', 'error');
+                    return;
+                }
+            }
+
+            const drawData = {
+                drawNumber: drawNumber,
+                date: firebase.firestore.Timestamp.fromDate(new Date(drawDate)),
+                winningNumbers: winningNumbers,
+                winningLetter: winningLetter,
+                type: drawType,
+                specialNumbers: specialNumbers,
+                prizeStructure: prizeData,
+                createdAt: firebase.firestore.Timestamp.now()
+            };
+
+            try {
+                // Save to Firestore: lottery_results/{lotteryId}/draws/{drawNumber}
+                const drawRef = db.collection('lottery_results').doc(lotteryId)
+                    .collection('draws').doc(drawNumber);
+
+                await drawRef.set(drawData, { merge: true });
+
+                showToast(`✅ Draw ${drawNumber} saved successfully!`, 'success');
+                resetForm();
+                loadRecentDraws(lotteryId);
+            } catch (e) {
+                console.error('Error saving draw:', e);
+                showToast('Error saving: ' + e.message, 'error');
+            }
+        };
+
+        // ===================== LOAD RECENT DRAWS =====================
+        async function loadRecentDraws(lotteryId) {
+            if (!lotteryId) {
+                document.getElementById('recentDrawsList').innerHTML = '<div style="color:rgba(255,255,255,0.2);text-align:center;padding:20px;">Select a lottery to view draws</div>';
+                document.getElementById('recentCount').textContent = '0';
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection('lottery_results').doc(lotteryId)
+                    .collection('draws')
+                    .orderBy('drawNumber', 'desc')
+                    .limit(20)
+                    .get();
+
+                const container = document.getElementById('recentDrawsList');
+                const count = snapshot.size;
+                document.getElementById('recentCount').textContent = count;
+
+                if (count === 0) {
+                    container.innerHTML = '<div style="color:rgba(255,255,255,0.2);text-align:center;padding:20px;">No draws found for this lottery</div>';
+                    return;
+                }
+
+                let html = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const dateStr = data.date ? data.date.toDate().toLocaleDateString() : '-';
+                    const nums = data.winningNumbers ? data.winningNumbers.join(', ') : '-';
+                    html += `
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+                            <div>
+                                <strong style="color:#fff;">#${doc.id}</strong>
+                                <span style="color:rgba(255,255,255,0.3);margin-left:12px;">${dateStr}</span>
+                                <span style="color:rgba(255,255,255,0.5);margin-left:12px;font-size:13px;">${nums}</span>
+                                ${data.type ? `<span class="badge">${data.type}</span>` : ''}
+                            </div>
+                            <button onclick="deleteDraw('${lotteryId}','${doc.id}')" style="background:none;border:none;color:rgba(255,255,255,0.2);cursor:pointer;padding:4px 8px;">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Error loading recent draws:', e);
+            }
+        }
+
+        // ===================== DELETE DRAW =====================
+        window.deleteDraw = async function(lotteryId, drawNumber) {
+            if (!confirm(`Delete draw #${drawNumber}?`)) return;
+            try {
+                await db.collection('lottery_results').doc(lotteryId)
+                    .collection('draws').doc(drawNumber).delete();
+                showToast(`Draw #${drawNumber} deleted`, 'success');
+                loadRecentDraws(lotteryId);
+            } catch (e) {
+                showToast('Error deleting: ' + e.message, 'error');
+            }
+        };
+
+        // ===================== LOAD TODAY'S DRAW =====================
+        window.loadTodayDraw = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('drawDate').value = today;
+            showToast('Date set to today', 'success');
+        };
+
+        // ===================== RESET FORM =====================
+        window.resetForm = function() {
+            document.getElementById('drawNumber').value = '';
+            document.getElementById('winningLetter').value = '';
+            document.getElementById('drawType').value = '';
+            document.getElementById('wn1').value = '';
+            document.getElementById('wn2').value = '';
+            document.getElementById('wn3').value = '';
+            document.getElementById('wn4').value = '';
+            document.getElementById('sp1').value = '';
+            document.getElementById('sp2').value = '';
+            document.getElementById('sp3').value = '';
+            document.getElementById('prizeStructure').value = '';
+            document.getElementById('statusMessage').textContent = '';
+        };
+
+        // ===================== TOAST =====================
+        function showToast(message, type = 'success') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // ===================== LISTENERS =====================
+        document.getElementById('lotteryType').addEventListener('change', function() {
+            const lotteryId = this.value;
+            if (lotteryId) {
+                loadRecentDraws(lotteryId);
+            }
+        });
+
+        // ===================== INIT =====================
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadLotteryTypes();
+
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('drawDate').value = today;
+
+            // Load draws for first lottery if exists
+            const select = document.getElementById('lotteryType');
+            if (select.options.length > 1) {
+                const firstLottery = select.options[1].value;
+                select.value = firstLottery;
+                loadRecentDraws(firstLottery);
+            }
+        });
+    </script>
+</body>
+</html>
